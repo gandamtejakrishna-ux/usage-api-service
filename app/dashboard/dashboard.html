@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Smart Grid – Live Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Inter, sans-serif;
+            background: #f5f7fa;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: #ffffff;
+            border-right: 1px solid #e6e6e6;
+            padding: 20px;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.06);
+        }
+
+        .sidebar h2 {
+            margin: 0 0 20px;
+            font-size: 21px;
+            font-weight: 700;
+        }
+
+        .nav-item {
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 6px;
+            transition: 0.2s;
+            font-size: 15px;
+        }
+        .nav-item:hover { background: #eef3ff; }
+        .nav-item.active {
+            background: #d9e9ff;
+            color: #0a66c2;
+            font-weight: 600;
+        }
+
+        .main {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .chip-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        .chip {
+            padding: 8px 14px;
+            border-radius: 16px;
+            background: #eaf1ff;
+            border: 1px solid #c6d7ff;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .chip.active {
+            background: #0b66c3;
+            border-color: #0b66c3;
+            color: white;
+        }
+
+        .grid-section {
+            display: flex;
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 18px;
+            border-radius: 14px;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .table th, .table td {
+            padding: 10px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+
+        #map {
+            height: 420px;
+            width: 100%;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>⚡ Smart Grid</h2>
+    <div class="nav-item active">Live</div>
+    <div class="nav-item">Daily Reports</div>
+    <div class="nav-item">Billing</div>
+    <div class="nav-item">Alerts</div>
+</div>
+
+<div class="main">
+
+    <div class="header">
+        <h1>Live Grid Status</h1>
+        <div id="time">Loading…</div>
+    </div>
+
+    <div class="chip-group">
+        <div class="chip active">All Regions</div>
+        <div class="chip">North</div>
+        <div class="chip">South</div>
+        <div class="chip">West</div>
+        <div class="chip">East</div>
+    </div>
+
+    <div class="grid-section">
+
+        <!-- LIVE TABLE -->
+        <div class="card" style="flex:1;">
+            <h3>Live Consumption (Top Households)</h3>
+
+            <table class="table" id="liveTable">
+                <thead>
+                <tr>
+                    <th>Household</th>
+                    <th>Load (kW)</th>
+                    <th>Today kWh</th>
+                    <th>Recent Spike</th>
+                </tr>
+                </thead>
+                <tbody><tr><td colspan="4">Loading…</td></tr></tbody>
+            </table>
+        </div>
+
+        <!-- MAP -->
+        <div class="card" style="flex:1;">
+            <h3>Nodal Map</h3>
+            <div id="map"></div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // CLOCK
+    setInterval(() => {
+        document.getElementById("time").innerText =
+            new Date().toLocaleString();
+    }, 1000);
+
+    // MAP INIT
+    let map = L.map('map').setView([-33.86, 151.20], 5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+    // Fetch map nodes
+    async function loadMapNodes() {
+        const res = await fetch("/dashboard/map-nodes");
+        const nodes = await res.json();
+
+        nodes.forEach(n => {
+            L.circleMarker([n.lat, n.lon], {
+                radius: Math.max(4, n.load / 2),
+                color: "#0b66c3",
+                fillColor: "#76aaff",
+                fillOpacity: 0.6
+            }).addTo(map).bindPopup("Load: " + n.load + " kW");
+        });
+    }
+
+    // Fetch Live Table
+    async function loadLiveTable() {
+        const res = await fetch("/dashboard/live-summary");
+        const rows = await res.json();
+
+        let html = rows.map(r => `
+        <tr>
+            <td>${r.household_id}</td>
+            <td>${r.current_load.toFixed(2)}</td>
+            <td>${r.today_kwh.toFixed(2)}</td>
+            <td>${r.spike ? "⚠️" : ""}</td>
+        </tr>
+    `).join("");
+
+        document.querySelector("#liveTable tbody").innerHTML = html;
+    }
+
+    loadMapNodes();
+    loadLiveTable();
+    setInterval(loadLiveTable, 3000);   // auto-refresh
+
+</script>
+</body>
+</html>

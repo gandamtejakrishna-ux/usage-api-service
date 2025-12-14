@@ -1,0 +1,1906 @@
+<!--<!DOCTYPE html>-->
+<!--<html lang="en">-->
+<!--<head>-->
+<!--    <meta charset="UTF-8">-->
+<!--    <title>Smart Meter Dashboard</title>-->
+<!--    <meta name="viewport" content="width=device-width, initial-scale=1">-->
+<!--    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>-->
+<!--    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">-->
+
+<!--    <style>-->
+<!--        * { margin: 0; padding: 0; box-sizing: border-box; }-->
+
+<!--        body {-->
+<!--            font-family: 'Inter', 'Segoe UI', sans-serif;-->
+<!--            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f766e 100%);-->
+<!--            min-height: 100vh;-->
+<!--            display: flex;-->
+<!--            color: #1e293b;-->
+<!--        }-->
+
+<!--        /* ===== SIDEBAR ===== */-->
+<!--        .sidebar {-->
+<!--            width: 320px;-->
+<!--            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);-->
+<!--            padding: 40px 25px;-->
+<!--            position: fixed;-->
+<!--            height: 100vh;-->
+<!--            overflow-y: auto;-->
+<!--            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);-->
+<!--        }-->
+
+<!--        .sidebar h2 {-->
+<!--            font-size: 26px;-->
+<!--            font-weight: 800;-->
+<!--            margin-bottom: 10px;-->
+<!--            background: linear-gradient(135deg, #0f766e, #0d9488);-->
+<!--            -webkit-background-clip: text;-->
+<!--            -webkit-text-fill-color: transparent;-->
+<!--            display: flex;-->
+<!--            align-items: center;-->
+<!--            gap: 10px;-->
+<!--        }-->
+
+<!--        .sidebar p {-->
+<!--            color: #94a3b8;-->
+<!--            font-size: 13px;-->
+<!--            margin-bottom: 30px;-->
+<!--            font-weight: 500;-->
+<!--        }-->
+
+<!--        .nav {-->
+<!--            padding: 16px 18px;-->
+<!--            border-radius: 14px;-->
+<!--            cursor: pointer;-->
+<!--            margin-bottom: 10px;-->
+<!--            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);-->
+<!--            font-weight: 600;-->
+<!--            display: flex;-->
+<!--            align-items: center;-->
+<!--            gap: 14px;-->
+<!--            color: #64748b;-->
+<!--            position: relative;-->
+<!--            overflow: hidden;-->
+<!--        }-->
+
+<!--        .nav i { font-size: 18px; }-->
+
+<!--        .nav:hover {-->
+<!--            background: rgba(15, 118, 110, 0.08);-->
+<!--            transform: translateX(6px);-->
+<!--            color: #0f766e;-->
+<!--        }-->
+
+<!--        .nav.active {-->
+<!--            background: linear-gradient(135deg, #0f766e, #0d9488);-->
+<!--            color: white;-->
+<!--            box-shadow: 0 8px 24px rgba(15, 118, 110, 0.35);-->
+<!--        }-->
+
+<!--        /* ===== MAIN CONTENT ===== */-->
+<!--        .main {-->
+<!--            margin-left: 320px;-->
+<!--            flex: 1;-->
+<!--            padding: 50px;-->
+<!--            overflow-y: auto;-->
+<!--            scroll-behavior: smooth;-->
+<!--        }-->
+
+<!--        .header {-->
+<!--            margin-bottom: 50px;-->
+<!--        }-->
+
+<!--        .header h1 {-->
+<!--            font-size: 42px;-->
+<!--            font-weight: 800;-->
+<!--            color: white;-->
+<!--            margin-bottom: 12px;-->
+<!--            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);-->
+<!--        }-->
+
+<!--        .header p {-->
+<!--            color: rgba(255, 255, 255, 0.7);-->
+<!--            font-size: 16px;-->
+<!--            font-weight: 500;-->
+<!--        }-->
+
+<!--        /* ===== CARDS ===== */-->
+<!--        .card {-->
+<!--            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);-->
+<!--            padding: 40px;-->
+<!--            border-radius: 24px;-->
+<!--            margin-bottom: 35px;-->
+<!--            border: 1px solid rgba(15, 118, 110, 0.1);-->
+<!--            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.6);-->
+<!--            transition: all 0.4s ease;-->
+<!--            backdrop-filter: blur(20px);-->
+<!--        }-->
+
+<!--        .card:hover {-->
+<!--            box-shadow: 0 35px 70px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.6);-->
+<!--            transform: translateY(-4px);-->
+<!--        }-->
+
+<!--        .card h2 {-->
+<!--            font-size: 28px;-->
+<!--            font-weight: 800;-->
+<!--            margin-bottom: 28px;-->
+<!--            color: #0f172a;-->
+<!--            display: flex;-->
+<!--            align-items: center;-->
+<!--            gap: 14px;-->
+<!--        }-->
+
+<!--        .card h2 i {-->
+<!--            color: #0f766e;-->
+<!--            font-size: 32px;-->
+<!--        }-->
+
+<!--        /* ===== CONTROLS ===== */-->
+<!--        .controls {-->
+<!--            display: flex;-->
+<!--            gap: 14px;-->
+<!--            margin-bottom: 32px;-->
+<!--            flex-wrap: wrap;-->
+<!--            align-items: center;-->
+<!--        }-->
+
+<!--        .control-group {-->
+<!--            display: flex;-->
+<!--            align-items: center;-->
+<!--            gap: 10px;-->
+<!--        }-->
+
+<!--        .control-group label {-->
+<!--            font-weight: 700;-->
+<!--            color: #475569;-->
+<!--            font-size: 14px;-->
+<!--            text-transform: uppercase;-->
+<!--            letter-spacing: 0.5px;-->
+<!--        }-->
+
+<!--        input {-->
+<!--            padding: 12px 16px;-->
+<!--            border-radius: 12px;-->
+<!--            border: 2px solid #e2e8f0;-->
+<!--            font-size: 14px;-->
+<!--            font-weight: 600;-->
+<!--            background: #f8fafc;-->
+<!--            color: #1e293b;-->
+<!--            transition: all 0.3s ease;-->
+<!--            min-width: 140px;-->
+<!--        }-->
+
+<!--        input:focus {-->
+<!--            outline: none;-->
+<!--            border-color: #0f766e;-->
+<!--            background: white;-->
+<!--            box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.1);-->
+<!--        }-->
+
+<!--        button {-->
+<!--            padding: 12px 28px;-->
+<!--            border-radius: 12px;-->
+<!--            border: none;-->
+<!--            background: linear-gradient(135deg, #0f766e, #0d9488);-->
+<!--            color: white;-->
+<!--            font-weight: 700;-->
+<!--            cursor: pointer;-->
+<!--            font-size: 14px;-->
+<!--            transition: all 0.3s ease;-->
+<!--            box-shadow: 0 4px 15px rgba(15, 118, 110, 0.3);-->
+<!--            display: flex;-->
+<!--            align-items: center;-->
+<!--            gap: 8px;-->
+<!--            text-transform: uppercase;-->
+<!--            letter-spacing: 0.5px;-->
+<!--        }-->
+
+<!--        button:hover {-->
+<!--            transform: translateY(-3px);-->
+<!--            box-shadow: 0 8px 25px rgba(15, 118, 110, 0.4);-->
+<!--        }-->
+
+<!--        button:active {-->
+<!--            transform: translateY(-1px);-->
+<!--        }-->
+
+<!--        /* ===== METER DISPLAY ===== */-->
+<!--        .meter-display {-->
+<!--            background: linear-gradient(135deg, #0f172a, #1e293b);-->
+<!--            border-radius: 20px;-->
+<!--            padding: 40px;-->
+<!--            margin: 30px 0;-->
+<!--            color: white;-->
+<!--            border: 2px solid rgba(15, 118, 110, 0.2);-->
+<!--            position: relative;-->
+<!--            overflow: hidden;-->
+<!--        }-->
+
+<!--        .meter-display::before {-->
+<!--            content: '';-->
+<!--            position: absolute;-->
+<!--            top: -50%;-->
+<!--            right: -50%;-->
+<!--            width: 200%;-->
+<!--            height: 200%;-->
+<!--            background: radial-gradient(circle, rgba(15, 118, 110, 0.1) 0%, transparent 70%);-->
+<!--            animation: glow 8s ease-in-out infinite;-->
+<!--        }-->
+
+<!--        @keyframes glow {-->
+<!--            0%, 100% { transform: translate(0, 0); }-->
+<!--            50% { transform: translate(20px, 20px); }-->
+<!--        }-->
+
+<!--        .meter-value {-->
+<!--            position: relative;-->
+<!--            z-index: 1;-->
+<!--            font-size: 48px;-->
+<!--            font-weight: 800;-->
+<!--            color: #0f766e;-->
+<!--            text-shadow: 0 0 20px rgba(15, 118, 110, 0.4);-->
+<!--            font-family: 'Courier New', monospace;-->
+<!--            letter-spacing: 2px;-->
+<!--        }-->
+
+<!--        .meter-label {-->
+<!--            position: relative;-->
+<!--            z-index: 1;-->
+<!--            color: rgba(255, 255, 255, 0.7);-->
+<!--            font-size: 13px;-->
+<!--            text-transform: uppercase;-->
+<!--            letter-spacing: 1px;-->
+<!--            margin-top: 12px;-->
+<!--            font-weight: 600;-->
+<!--        }-->
+
+<!--        .meter-details {-->
+<!--            position: relative;-->
+<!--            z-index: 1;-->
+<!--            display: grid;-->
+<!--            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));-->
+<!--            gap: 20px;-->
+<!--            margin-top: 30px;-->
+<!--            padding-top: 30px;-->
+<!--            border-top: 1px solid rgba(15, 118, 110, 0.2);-->
+<!--        }-->
+
+<!--        .meter-detail {-->
+<!--            display: flex;-->
+<!--            justify-content: space-between;-->
+<!--            align-items: center;-->
+<!--        }-->
+
+<!--        .meter-detail-label {-->
+<!--            color: rgba(255, 255, 255, 0.6);-->
+<!--            font-size: 12px;-->
+<!--            text-transform: uppercase;-->
+<!--            letter-spacing: 0.5px;-->
+<!--        }-->
+
+<!--        .meter-detail-value {-->
+<!--            font-size: 20px;-->
+<!--            font-weight: 700;-->
+<!--            color: #0f766e;-->
+<!--        }-->
+
+<!--        /* ===== TABLE ===== */-->
+<!--        table {-->
+<!--            width: 100%;-->
+<!--            border-collapse: collapse;-->
+<!--            margin-top: 28px;-->
+<!--        }-->
+
+<!--        thead {-->
+<!--            background: linear-gradient(135deg, rgba(15, 118, 110, 0.05), rgba(13, 148, 136, 0.05));-->
+<!--        }-->
+
+<!--        th {-->
+<!--            padding: 18px 16px;-->
+<!--            text-align: left;-->
+<!--            font-weight: 800;-->
+<!--            color: #0f766e;-->
+<!--            border-bottom: 2px solid #e2e8f0;-->
+<!--            font-size: 13px;-->
+<!--            text-transform: uppercase;-->
+<!--            letter-spacing: 0.5px;-->
+<!--        }-->
+
+<!--        td {-->
+<!--            padding: 16px;-->
+<!--            border-bottom: 1px solid #f1f5f9;-->
+<!--            font-size: 14px;-->
+<!--            color: #475569;-->
+<!--            font-weight: 500;-->
+<!--        }-->
+
+<!--        tbody tr {-->
+<!--            transition: all 0.3s ease;-->
+<!--        }-->
+
+<!--        tbody tr:hover {-->
+<!--            background: linear-gradient(90deg, rgba(15, 118, 110, 0.04), transparent);-->
+<!--        }-->
+
+<!--        /* ===== STATUS BADGES ===== */-->
+<!--        .badge {-->
+<!--            display: inline-block;-->
+<!--            padding: 6px 14px;-->
+<!--            border-radius: 10px;-->
+<!--            font-size: 12px;-->
+<!--            font-weight: 700;-->
+<!--            text-transform: uppercase;-->
+<!--            letter-spacing: 0.5px;-->
+<!--        }-->
+
+<!--        .badge.normal {-->
+<!--            background: linear-gradient(135deg, #d1fae5, #a7f3d0);-->
+<!--            color: #065f46;-->
+<!--        }-->
+
+<!--        .badge.spike {-->
+<!--            background: linear-gradient(135deg, #fee2e2, #fecaca);-->
+<!--            color: #991b1b;-->
+<!--        }-->
+
+<!--        .badge.drop {-->
+<!--            background: linear-gradient(135deg, #fef3c7, #fde68a);-->
+<!--            color: #92400e;-->
+<!--        }-->
+
+<!--        .badge.paid {-->
+<!--            background: linear-gradient(135deg, #d1fae5, #a7f3d0);-->
+<!--            color: #065f46;-->
+<!--        }-->
+
+<!--        /* ===== INFO GRID ===== */-->
+<!--        .info-grid {-->
+<!--            display: grid;-->
+<!--            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));-->
+<!--            gap: 18px;-->
+<!--            margin-top: 28px;-->
+<!--        }-->
+
+<!--        .info-box {-->
+<!--            background: linear-gradient(135deg, #f8fafc, #f1f5f9);-->
+<!--            padding: 24px;-->
+<!--            border-radius: 16px;-->
+<!--            border: 1px solid #e2e8f0;-->
+<!--            transition: all 0.3s ease;-->
+<!--        }-->
+
+<!--        .info-box:hover {-->
+<!--            border-color: #0f766e;-->
+<!--            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.1);-->
+<!--        }-->
+
+<!--        .info-box-label {-->
+<!--            font-size: 12px;-->
+<!--            color: #94a3b8;-->
+<!--            text-transform: uppercase;-->
+<!--            letter-spacing: 0.5px;-->
+<!--            font-weight: 700;-->
+<!--            margin-bottom: 8px;-->
+<!--        }-->
+
+<!--        .info-box-value {-->
+<!--            font-size: 28px;-->
+<!--            font-weight: 800;-->
+<!--            color: #0f766e;-->
+<!--        }-->
+
+<!--        .hidden { display: none; }-->
+
+<!--        /* ===== SCROLLBAR ===== */-->
+<!--        ::-webkit-scrollbar {-->
+<!--            width: 10px;-->
+<!--        }-->
+
+<!--        ::-webkit-scrollbar-track {-->
+<!--            background: rgba(15, 118, 110, 0.05);-->
+<!--        }-->
+
+<!--        ::-webkit-scrollbar-thumb {-->
+<!--            background: linear-gradient(135deg, #0f766e, #0d9488);-->
+<!--            border-radius: 5px;-->
+<!--        }-->
+
+<!--        ::-webkit-scrollbar-thumb:hover {-->
+<!--            background: linear-gradient(135deg, #0d4f4a, #0b7368);-->
+<!--        }-->
+
+<!--        /* ===== RESPONSIVE ===== */-->
+<!--        @media (max-width: 1024px) {-->
+<!--            .sidebar { width: 260px; }-->
+<!--            .main { margin-left: 260px; padding: 35px; }-->
+<!--        }-->
+
+<!--        @media (max-width: 768px) {-->
+<!--            body { flex-direction: column; }-->
+<!--            .sidebar { width: 100%; height: auto; position: relative; padding: 25px; }-->
+<!--            .main { margin-left: 0; padding: 25px; }-->
+<!--            .card { padding: 24px; }-->
+<!--            .header h1 { font-size: 28px; }-->
+<!--        }-->
+<!--    </style>-->
+<!--</head>-->
+
+<!--<body>-->
+
+<!--&lt;!&ndash; SIDEBAR &ndash;&gt;-->
+<!--<div class="sidebar">-->
+<!--    <h2><i class="fas fa-plug"></i> Smart Meter</h2>-->
+<!--    <p>Real-time Energy Monitoring</p>-->
+<!--    <div class="nav active" onclick="show('live', this)">-->
+<!--        <i class="fas fa-gauge"></i> Live Readings-->
+<!--    </div>-->
+<!--    <div class="nav" onclick="show('daily', this)">-->
+<!--        <i class="fas fa-calendar-day"></i> Daily Report-->
+<!--    </div>-->
+<!--    <div class="nav" onclick="show('billing', this)">-->
+<!--        <i class="fas fa-receipt"></i> Billing-->
+<!--    </div>-->
+<!--    <div class="nav" onclick="show('alerts', this)">-->
+<!--        <i class="fas fa-exclamation-triangle"></i> Alerts-->
+<!--    </div>-->
+<!--</div>-->
+
+<!--&lt;!&ndash; MAIN CONTENT &ndash;&gt;-->
+<!--<div class="main">-->
+<!--    <div class="header">-->
+<!--        <h1>⚡ Energy Dashboard</h1>-->
+<!--        <p>Monitor your electricity consumption in real-time</p>-->
+<!--    </div>-->
+
+<!--    &lt;!&ndash; LIVE READINGS &ndash;&gt;-->
+<!--    <div id="live">-->
+<!--        <div class="card">-->
+<!--            <h2><i class="fas fa-gauge"></i> Live Meter Readings</h2>-->
+
+<!--            <div class="controls">-->
+<!--                <div class="control-group">-->
+<!--                    <label>Meter ID:</label>-->
+<!--                    <input id="liveHousehold" value="720" type="number">-->
+<!--                </div>-->
+<!--                <button onclick="loadLive()"><i class="fas fa-sync-alt"></i> Refresh</button>-->
+<!--            </div>-->
+
+<!--            <div class="meter-display">-->
+<!--                <div class="meter-value" id="liveTotal">0.00</div>-->
+<!--                <div class="meter-label">Cumulative Consumption (kWh)</div>-->
+<!--                <div class="meter-details">-->
+<!--                    <div class="meter-detail">-->
+<!--                        <span class="meter-detail-label">Today's Usage</span>-->
+<!--                        <span class="meter-detail-value" id="todayUsage">—</span>-->
+<!--                    </div>-->
+<!--                    <div class="meter-detail">-->
+<!--                        <span class="meter-detail-label">Avg Voltage</span>-->
+<!--                        <span class="meter-detail-value" id="avgVoltage">—</span>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--            </div>-->
+
+<!--            <table>-->
+<!--                <thead>-->
+<!--                <tr>-->
+<!--                    <th>Reading (kWh)</th>-->
+<!--                    <th>Voltage (V)</th>-->
+<!--                    <th>Status</th>-->
+<!--                    <th>Timestamp</th>-->
+<!--                </tr>-->
+<!--                </thead>-->
+<!--                <tbody id="liveTable"></tbody>-->
+<!--            </table>-->
+<!--        </div>-->
+<!--    </div>-->
+
+<!--    &lt;!&ndash; DAILY USAGE &ndash;&gt;-->
+<!--    <div id="daily" class="hidden">-->
+<!--        <div class="card">-->
+<!--            <h2><i class="fas fa-chart-line"></i> Daily Energy Report</h2>-->
+
+<!--            <div class="controls">-->
+<!--                <div class="control-group">-->
+<!--                    <label>Date:</label>-->
+<!--                    <input type="date" id="dailyDate">-->
+<!--                </div>-->
+<!--                <div class="control-group">-->
+<!--                    <label>Meter ID:</label>-->
+<!--                    <input id="dailyHousehold" value="720" type="number">-->
+<!--                </div>-->
+<!--                <button onclick="loadDaily()"><i class="fas fa-search"></i> View Report</button>-->
+<!--            </div>-->
+
+<!--            <div id="dailyKwh"></div>-->
+<!--        </div>-->
+<!--    </div>-->
+
+<!--    &lt;!&ndash; BILLING &ndash;&gt;-->
+<!--    <div id="billing" class="hidden">-->
+<!--        <div class="card">-->
+<!--            <h2><i class="fas fa-receipt"></i> Billing History</h2>-->
+
+<!--            <div class="controls">-->
+<!--                <div class="control-group">-->
+<!--                    <label>Meter ID:</label>-->
+<!--                    <input id="billingHousehold" value="90" type="number">-->
+<!--                </div>-->
+<!--                <button onclick="loadBilling()"><i class="fas fa-refresh"></i> Load</button>-->
+<!--            </div>-->
+
+<!--            <table>-->
+<!--                <thead>-->
+<!--                <tr>-->
+<!--                    <th>Billing Period</th>-->
+<!--                    <th>Energy (kWh)</th>-->
+<!--                    <th>Amount (₹)</th>-->
+<!--                    <th>Status</th>-->
+<!--                </tr>-->
+<!--                </thead>-->
+<!--                <tbody id="billingTable"></tbody>-->
+<!--            </table>-->
+<!--        </div>-->
+<!--    </div>-->
+
+<!--    &lt;!&ndash; ALERTS &ndash;&gt;-->
+<!--    <div id="alerts" class="hidden">-->
+<!--        <div class="card">-->
+<!--            <h2><i class="fas fa-exclamation-triangle"></i> Anomaly Detection</h2>-->
+<!--            <p style="color: #94a3b8; margin-bottom: 20px;">Load live readings to see spike and drop analysis</p>-->
+<!--            <canvas id="alertChart" height="80"></canvas>-->
+<!--        </div>-->
+<!--    </div>-->
+
+<!--</div>-->
+
+<!--<script>-->
+<!--    function show(id, el) {-->
+<!--        document.querySelectorAll('.nav').forEach(n => n.classList.remove('active'));-->
+<!--        el.classList.add('active');-->
+<!--        ['live', 'daily', 'billing', 'alerts'].forEach(s => document.getElementById(s).classList.add('hidden'));-->
+<!--        document.getElementById(id).classList.remove('hidden');-->
+<!--    }-->
+
+<!--    async function loadLive() {-->
+<!--        const id = liveHousehold.value;-->
+<!--        const res = await fetch(`/household/recentReadings?id=${id}&limit=50`);-->
+<!--        const data = await res.json();-->
+
+<!--        let html = '';-->
+<!--        let total = 0;-->
+<!--        let spikes = 0, drops = 0;-->
+<!--        let voltages = [];-->
+
+<!--        data.forEach(r => {-->
+<!--            total += r.consumptionKwh;-->
+<!--            voltages.push(r.voltage);-->
+<!--            if (r.isSpike) spikes++;-->
+<!--            if (r.isDrop) drops++;-->
+
+<!--            const status = r.isSpike ? 'spike' : r.isDrop ? 'drop' : 'normal';-->
+<!--            const statusText = r.isSpike ? 'Spike' : r.isDrop ? 'Drop' : 'Normal';-->
+
+<!--            html += `-->
+<!--            <tr>-->
+<!--                <td>${r.consumptionKwh.toFixed(2)}</td>-->
+<!--                <td>${r.voltage}</td>-->
+<!--                <td><span class="badge ${status}">${statusText}</span></td>-->
+<!--                <td>${new Date(r.ts).toLocaleTimeString()}</td>-->
+<!--            </tr>`;-->
+<!--        });-->
+
+<!--        liveTable.innerHTML = html;-->
+<!--        liveTotal.innerText = total.toFixed(2);-->
+
+<!--        const avgVoltage = (voltages.reduce((a, b) => a + b, 0) / voltages.length).toFixed(0);-->
+<!--        document.getElementById('avgVoltage').innerText = avgVoltage + 'V';-->
+<!--        document.getElementById('todayUsage').innerText = total.toFixed(2) + ' kWh';-->
+
+<!--        renderAlerts(spikes, drops);-->
+<!--    }-->
+
+<!--    async function loadDaily() {-->
+<!--        const id = dailyHousehold.value;-->
+<!--        const day = dailyDate.value;-->
+
+<!--        if (!id || !day) {-->
+<!--            alert('Please select date and meter ID');-->
+<!--            return;-->
+<!--        }-->
+
+<!--        const res = await fetch(`/dailyUsage/${id}/${day}`);-->
+<!--        const arr = await res.json();-->
+
+<!--        if (!arr.length) {-->
+<!--            dailyKwh.innerHTML = '<div style="color:#999;font-size:16px">No data available</div>';-->
+<!--            return;-->
+<!--        }-->
+
+<!--        const kwh = arr[0].kwh;-->
+<!--        const avgPerHour = kwh / 24;-->
+
+<!--        let level = 'Low';-->
+<!--        let color = '#065f46';-->
+<!--        if (kwh > 10) { level = 'High'; color = '#991b1b'; }-->
+<!--        else if (kwh > 5) { level = 'Medium'; color = '#92400e'; }-->
+
+<!--        dailyKwh.innerHTML = `-->
+<!--        <div class="info-grid">-->
+<!--            <div class="info-box">-->
+<!--                <div class="info-box-label">Total Consumption</div>-->
+<!--                <div class="info-box-value">${kwh.toFixed(2)}</div>-->
+<!--                <div style="color: #94a3b8; font-size: 12px; margin-top: 6px;">kWh</div>-->
+<!--            </div>-->
+<!--            <div class="info-box">-->
+<!--                <div class="info-box-label">Average Per Hour</div>-->
+<!--                <div class="info-box-value">${avgPerHour.toFixed(2)}</div>-->
+<!--                <div style="color: #94a3b8; font-size: 12px; margin-top: 6px;">kWh</div>-->
+<!--            </div>-->
+<!--            <div class="info-box">-->
+<!--                <div class="info-box-label">Usage Level</div>-->
+<!--                <div class="info-box-value" style="color: ${color};">${level}</div>-->
+<!--                <div style="color: #94a3b8; font-size: 12px; margin-top: 6px;">Date: ${arr[0].day}</div>-->
+<!--            </div>-->
+<!--        </div>`;-->
+<!--    }-->
+
+<!--    async function loadBilling() {-->
+<!--        const id = billingHousehold.value;-->
+<!--        const res = await fetch(`/household/billing/${id}`);-->
+<!--        const bills = await res.json();-->
+
+<!--        billingTable.innerHTML = bills.map(b => {-->
+<!--            const period = new Date(b.billDate).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });-->
+<!--            return `-->
+<!--            <tr>-->
+<!--                <td><strong>${period}</strong></td>-->
+<!--                <td>${b.consumptionKwh.toFixed(2)} kWh</td>-->
+<!--                <td style="font-weight: 700;">₹ ${b.amount.toFixed(2)}</td>-->
+<!--                <td><span class="badge paid">PAID</span></td>-->
+<!--            </tr>`;-->
+<!--        }).join('');-->
+<!--    }-->
+
+<!--    let chart;-->
+<!--    function renderAlerts(spikes, drops) {-->
+<!--        if (chart) chart.destroy();-->
+<!--        chart = new Chart(alertChart, {-->
+<!--            type: 'bar',-->
+<!--            data: {-->
+<!--                labels: ['Voltage Spikes', 'Voltage Drops'],-->
+<!--                datasets: [{-->
+<!--                    label: 'Anomalies',-->
+<!--                    data: [spikes, drops],-->
+<!--                    backgroundColor: ['#dc2626', '#f97316'],-->
+<!--                    borderRadius: 12,-->
+<!--                    borderSkipped: false,-->
+<!--                    borderColor: 'transparent'-->
+<!--                }]-->
+<!--            },-->
+<!--            options: {-->
+<!--                responsive: true,-->
+<!--                maintainAspectRatio: true,-->
+<!--                plugins: { legend: { display: false } },-->
+<!--                scales: {-->
+<!--                    y: { beginAtZero: true, grid: { color: 'rgba(15, 118, 110, 0.05)' }, ticks: { color: '#94a3b8' } },-->
+<!--                    x: { grid: { display: false }, ticks: { color: '#94a3b8' } }-->
+<!--                }-->
+<!--            }-->
+<!--        });-->
+<!--    }-->
+
+<!--    loadLive();-->
+<!--</script>-->
+
+<!--</body>-->
+<!--</html>-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Meter Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f766e 100%);
+            min-height: 100vh;
+            display: flex;
+            color: #1e293b;
+            position: relative;
+            /*overflow: hidden;*/
+        }
+
+        /* ===== ANIMATED BACKGROUND ===== */
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .lightning {
+            position: absolute;
+            width: 2px;
+            height: 200px;
+            background: linear-gradient(to bottom, transparent, #60a5fa, transparent);
+            left: 50%;
+            top: -100px;
+            opacity: 0;
+            filter: blur(2px);
+            box-shadow: 0 0 20px rgba(96, 165, 250, 0.8);
+        }
+
+        .lightning.strike {
+            animation: lightning-strike 0.4s ease-in-out;
+        }
+
+        @keyframes lightning-strike {
+            0% { opacity: 0; }
+            10% { opacity: 0.8; left: calc(50% + 10px); }
+            15% { opacity: 0.4; left: calc(50% - 8px); }
+            20% { opacity: 0.9; left: 50%; }
+            25% { opacity: 0.3; left: calc(50% + 5px); }
+            30% { opacity: 0.8; left: 50%; }
+            100% { opacity: 0; }
+        }
+
+        .storm-cloud {
+            position: absolute;
+            width: 300px;
+            height: 100px;
+            background: radial-gradient(ellipse at 30% 30%, rgba(100, 116, 139, 0.4), rgba(30, 41, 59, 0.8));
+            border-radius: 50%;
+            top: -50px;
+            animation: storm-float 8s ease-in-out infinite;
+            opacity: 0.3;
+            filter: blur(10px);
+        }
+
+        @keyframes storm-float {
+            0%, 100% { transform: translateX(-20px) translateY(0); }
+            50% { transform: translateX(20px) translateY(-10px); }
+        }
+
+        .energy-pulse {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(15, 118, 110, 0.3), transparent);
+            border-radius: 50%;
+            animation: pulse-expand 3s ease-out infinite;
+        }
+
+        @keyframes pulse-expand {
+            0% {
+                width: 50px;
+                height: 50px;
+                opacity: 1;
+            }
+            100% {
+                width: 300px;
+                height: 300px;
+                opacity: 0;
+            }
+        }
+
+        .glow-orb {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, rgba(96, 165, 250, 0.2), transparent);
+            border-radius: 50%;
+            animation: float-slow 6s ease-in-out infinite;
+            filter: blur(40px);
+        }
+
+        @keyframes float-slow {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(30px, -30px); }
+            50% { transform: translate(0, 30px); }
+            75% { transform: translate(-30px, -20px); }
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 320px;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            padding: 40px 25px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            z-index: 10;
+        }
+
+        .sidebar h2 {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #0f766e, #0d9488);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar p {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+
+        .nav {
+            padding: 16px 18px;
+            border-radius: 14px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            color: #64748b;
+            position: relative;
+            /*overflow: hidden;*/
+        }
+
+        .nav i { font-size: 18px; }
+
+        .nav:hover {
+            background: rgba(15, 118, 110, 0.08);
+            transform: translateX(6px);
+            color: #0f766e;
+        }
+
+        .nav.active {
+            background: linear-gradient(135deg, #0f766e, #0d9488);
+            color: white;
+            box-shadow: 0 8px 24px rgba(15, 118, 110, 0.35);
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main {
+            margin-left: 320px;
+            flex: 1;
+            padding: 50px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            margin-bottom: 50px;
+        }
+
+        .header h1 {
+            font-size: 42px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 12px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* ===== CARDS ===== */
+        .card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            padding: 40px;
+            border-radius: 24px;
+            margin-bottom: 35px;
+            border: 1px solid rgba(15, 118, 110, 0.1);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            transition: all 0.4s ease;
+            backdrop-filter: blur(20px);
+        }
+
+        .card:hover {
+            box-shadow: 0 35px 70px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            transform: translateY(-4px);
+        }
+
+        .card h2 {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 28px;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .card h2 i {
+            color: #0f766e;
+            font-size: 32px;
+        }
+
+        /* ===== CONTROLS ===== */
+        .controls {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-group label {
+            font-weight: 700;
+            color: #475569;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input {
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            font-size: 14px;
+            font-weight: 600;
+            background: #f8fafc;
+            color: #1e293b;
+            transition: all 0.3s ease;
+            min-width: 140px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #0f766e;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.1);
+        }
+
+        button {
+            padding: 12px 28px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #0f766e, #0d9488);
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(15, 118, 110, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(15, 118, 110, 0.4);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        /* ===== METER DISPLAY ===== */
+        .meter-display {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 30px 0;
+            color: white;
+            border: 2px solid rgba(15, 118, 110, 0.2);
+            position: relative;
+            /*overflow: hidden;*/
+        }
+
+        .meter-display::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(15, 118, 110, 0.1) 0%, transparent 70%);
+            animation: glow 8s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(20px, 20px); }
+        }
+
+        .meter-value {
+            position: relative;
+            z-index: 1;
+            font-size: 48px;
+            font-weight: 800;
+            color: #0f766e;
+            text-shadow: 0 0 20px rgba(15, 118, 110, 0.4);
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+
+        .meter-label {
+            position: relative;
+            z-index: 1;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 12px;
+            font-weight: 600;
+        }
+
+        .meter-details {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(15, 118, 110, 0.2);
+        }
+
+        .meter-detail {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .meter-detail-label {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .meter-detail-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f766e;
+        }
+
+        /* ===== TABLE ===== */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 28px;
+        }
+
+        thead {
+            background: linear-gradient(135deg, rgba(15, 118, 110, 0.05), rgba(13, 148, 136, 0.05));
+        }
+
+        th {
+            padding: 18px 16px;
+            text-align: left;
+            font-weight: 800;
+            color: #0f766e;
+            border-bottom: 2px solid #e2e8f0;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background: linear-gradient(90deg, rgba(15, 118, 110, 0.04), transparent);
+        }
+
+        tbody tr.spike-row {
+            background: linear-gradient(90deg, rgba(239, 68, 68, 0.1), transparent) !important;
+            border-left: 4px solid #ef4444;
+        }
+
+        tbody tr.spike-row:hover {
+            background: linear-gradient(90deg, rgba(239, 68, 68, 0.2), transparent) !important;
+        }
+
+        /* ===== STATUS BADGES ===== */
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge.normal {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            color: #065f46;
+        }
+
+        .badge.spike {
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            color: #991b1b;
+            animation: spike-pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes spike-pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 10px 2px rgba(239, 68, 68, 0.6);
+            }
+        }
+
+        .badge.drop {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            color: #92400e;
+        }
+
+        .badge.paid {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            color: #065f46;
+        }
+
+        /* ===== INFO GRID ===== */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-top: 28px;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .info-box:hover {
+            border-color: #0f766e;
+            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.1);
+        }
+
+        .info-box-label {
+            font-size: 12px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .info-box-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: #0f766e;
+        }
+
+        /* ===== ALERT WARNING SECTION ===== */
+        .alert-warning {
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            border: 2px solid #dc2626;
+            border-radius: 16px;
+            padding: 30px;
+            margin-top: 30px;
+            position: relative;
+            /*overflow: hidden;*/
+        }
+
+        .alert-warning::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #dc2626, transparent);
+            animation: warning-sweep 2s infinite;
+        }
+
+        @keyframes warning-sweep {
+            0%, 100% { transform: translateX(-100%); }
+            50% { transform: translateX(100%); }
+        }
+
+        .alert-warning-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #991b1b;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .alert-warning-title i {
+            font-size: 28px;
+            animation: warning-shake 0.5s ease-in-out infinite;
+        }
+
+        @keyframes warning-shake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+        }
+
+        .alert-warning-content {
+            color: #7f1d1d;
+            font-weight: 600;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .alert-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .alert-stat-box {
+            background: rgba(255, 255, 255, 0.6);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(220, 38, 38, 0.2);
+        }
+
+        .alert-stat-box .number {
+            font-size: 32px;
+            font-weight: 800;
+            color: #dc2626;
+        }
+
+        .alert-stat-box .label {
+            font-size: 12px;
+            color: #7f1d1d;
+            margin-top: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .emotion {
+            font-size: 48px;
+            text-align: center;
+            margin-top: 20px;
+            animation: emotion-bounce 1s ease-in-out infinite;
+        }
+
+        @keyframes emotion-bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .hidden { display: none; }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 118, 110, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #0f766e, #0d9488);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #0d4f4a, #0b7368);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            .sidebar { width: 260px; }
+            .main { margin-left: 260px; padding: 35px; }
+        }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; position: relative; padding: 25px; z-index: 10; }
+            .main { margin-left: 0; padding: 25px; }
+            .card { padding: 24px; }
+            .header h1 { font-size: 28px; }
+        }
+        /* ================== FOREGROUND THUNDER & LOADER ================== */
+
+        /* Foreground thunder bolts */
+        .thunder {
+            position: fixed;
+            top: -20%;
+            width: 4px;
+            height: 140%;
+            background: linear-gradient(
+                    to bottom,
+                    transparent,
+                    #7dd3fc,
+                    #ffffff,
+                    #7dd3fc,
+                    transparent
+            );
+            opacity: 0;
+            filter: blur(1px);
+            box-shadow: 0 0 30px rgba(125, 211, 252, 0.9);
+            z-index: 5; /* BELOW UI, ABOVE BACKGROUND */
+            pointer-events: none;
+        }
+
+        .thunder.flash {
+            animation: thunder-flash 0.45s ease-out;
+        }
+
+        @keyframes thunder-flash {
+            0% { opacity: 0; }
+            10% { opacity: 1; }
+            20% { opacity: 0.4; }
+            30% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* ⚡ Electricity icons floating */
+        .electric-icon {
+            position: fixed;
+            font-size: 36px;
+            color: #7dd3fc;
+            opacity: 0;
+            z-index: 5;
+            animation: electric-float 2s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes electric-float {
+            0% {
+                transform: translateY(40px) scale(0.6);
+                opacity: 0;
+            }
+            30% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-120px) scale(1.4);
+                opacity: 0;
+            }
+        }
+
+        /* 🚀 FULL SCREEN LOADER */
+        #megaLoader {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #020617, #020617ee);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .loader-core {
+            text-align: center;
+            color: #7dd3fc;
+        }
+
+        .loader-core i {
+            font-size: 80px;
+            animation: loader-spin 1.2s linear infinite;
+        }
+
+        @keyframes loader-spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loader-text {
+            margin-top: 20px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            animation: pulse-text 1.5s infinite;
+        }
+
+        @keyframes pulse-text {
+            0%,100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+        /* ===== FIX: ALLOW INPUT & BUTTON INTERACTION ===== */
+
+        /* Never block mouse / keyboard events */
+        .background-animation,
+        .thunder,
+        .electric-icon {
+            pointer-events: none !important;
+        }
+
+        /* Ensure main UI is always clickable */
+        .main,
+        .card,
+        .controls,
+        input,
+        button {
+            position: relative;
+            z-index: 20;
+        }
+
+        /* Loader must not block after hide */
+        #megaLoader {
+            pointer-events: none;
+        }
+
+
+    </style>
+</head>
+
+<body>
+
+<!-- BACKGROUND ANIMATIONS -->
+<div class="background-animation" id="bgAnimation"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2><i class="fas fa-plug"></i> Smart Meter</h2>
+    <p>Real-time Energy Monitoring</p>
+    <div class="nav active" onclick="show('live', this)">
+        <i class="fas fa-gauge"></i> Live Readings
+    </div>
+    <div class="nav" onclick="show('daily', this)">
+        <i class="fas fa-calendar-day"></i> Daily Report
+    </div>
+    <div class="nav" onclick="show('billing', this)">
+        <i class="fas fa-receipt"></i> Billing
+    </div>
+    <div class="nav" onclick="show('alerts', this)">
+        <i class="fas fa-exclamation-triangle"></i> Alerts
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+    <div class="header">
+        <h1>⚡ Energy Dashboard</h1>
+        <p>Monitor your electricity consumption in real-time</p>
+    </div>
+
+    <!-- LIVE READINGS -->
+    <div id="live">
+        <div class="card">
+            <h2><i class="fas fa-gauge"></i> Live Meter Readings</h2>
+
+            <div class="controls">
+                <div class="control-group">
+                    <label>Meter ID:</label>
+                    <input id="liveHousehold" value="720" type="number">
+                </div>
+                <button onclick="loadLive()"><i class="fas fa-sync-alt"></i> Refresh</button>
+            </div>
+
+            <div class="meter-display">
+                <div class="meter-value" id="liveTotal">0.00</div>
+                <div class="meter-label">Cumulative Consumption (kWh)</div>
+                <div class="meter-details">
+                    <div class="meter-detail">
+                        <span class="meter-detail-label">Today's Usage</span>
+                        <span class="meter-detail-value" id="todayUsage">—</span>
+                    </div>
+                    <div class="meter-detail">
+                        <span class="meter-detail-label">Avg Voltage</span>
+                        <span class="meter-detail-value" id="avgVoltage">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                <tr>
+                    <th>Reading (kWh)</th>
+                    <th>Voltage (V)</th>
+                    <th>Status</th>
+                    <th>Timestamp</th>
+                </tr>
+                </thead>
+                <tbody id="liveTable"></tbody>
+            </table>
+
+            <div id="spikeWarning"></div>
+        </div>
+    </div>
+
+    <!-- DAILY USAGE -->
+    <div id="daily" class="hidden">
+        <div class="card">
+            <h2><i class="fas fa-chart-line"></i> Daily Energy Report</h2>
+
+            <div class="controls">
+                <div class="control-group">
+                    <label>Date:</label>
+                    <input type="date" id="dailyDate">
+                </div>
+                <div class="control-group">
+                    <label>Meter ID:</label>
+                    <input id="dailyHousehold" value="720" type="number">
+                </div>
+                <button onclick="loadDaily()"><i class="fas fa-search"></i> View Report</button>
+            </div>
+
+            <div id="dailyKwh"></div>
+        </div>
+    </div>
+
+    <!-- BILLING -->
+    <div id="billing" class="hidden">
+        <div class="card">
+            <h2><i class="fas fa-receipt"></i> Billing History</h2>
+
+            <div class="controls">
+                <div class="control-group">
+                    <label>Meter ID:</label>
+                    <input id="billingHousehold" value="90" type="number">
+                </div>
+                <button onclick="loadBilling()"><i class="fas fa-refresh"></i> Load</button>
+            </div>
+
+            <table>
+                <thead>
+                <tr>
+                    <th>Billing Period</th>
+                    <th>Energy (kWh)</th>
+                    <th>Amount (₹)</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody id="billingTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ALERTS -->
+    <div id="alerts" class="hidden">
+        <div class="card">
+            <h2><i class="fas fa-exclamation-triangle"></i> Anomaly Detection</h2>
+            <p style="color: #94a3b8; margin-bottom: 20px;">Load live readings to see spike and drop analysis</p>
+            <canvas id="alertChart" height="80"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // ===== BACKGROUND ANIMATIONS =====
+    function initBackgroundAnimations() {
+        const bgDiv = document.getElementById('bgAnimation');
+
+        // Create lightning strikes randomly
+        setInterval(() => {
+            if (Math.random() > 0.85) {
+                const lightning = document.createElement('div');
+                lightning.className = 'lightning strike';
+                lightning.style.left = Math.random() * 100 + '%';
+                bgDiv.appendChild(lightning);
+                setTimeout(() => lightning.remove(), 400);
+            }
+        }, 1000);
+
+        // Create storm clouds
+        for (let i = 0; i < 3; i++) {
+            const cloud = document.createElement('div');
+            cloud.className = 'storm-cloud';
+            cloud.style.left = Math.random() * 100 + '%';
+            cloud.style.top = Math.random() * 40 + '%';
+            cloud.style.animationDelay = i * 2 + 's';
+            bgDiv.appendChild(cloud);
+        }
+
+        // Create floating energy pulses
+        for (let i = 0; i < 4; i++) {
+            const pulse = document.createElement('div');
+            pulse.className = 'energy-pulse';
+            pulse.style.left = Math.random() * 100 + '%';
+            pulse.style.top = Math.random() * 100 + '%';
+            pulse.style.animationDelay = i * 0.5 + 's';
+            bgDiv.appendChild(pulse);
+        }
+
+        // Create glow orbs
+        for (let i = 0; i < 2; i++) {
+            const orb = document.createElement('div');
+            orb.className = 'glow-orb';
+            orb.style.left = Math.random() * 100 + '%';
+            orb.style.top = Math.random() * 100 + '%';
+            orb.style.animationDelay = i * 3 + 's';
+            bgDiv.appendChild(orb);
+        }
+    }
+
+    // ===== UI FUNCTIONS =====
+    function show(id, el) {
+        document.querySelectorAll('.nav').forEach(n => n.classList.remove('active'));
+        el.classList.add('active');
+        ['live', 'daily', 'billing', 'alerts'].forEach(s => document.getElementById(s).classList.add('hidden'));
+        document.getElementById(id).classList.remove('hidden');
+    }
+
+    async function loadLive() {
+        const id = liveHousehold.value;
+        const res = await fetch(`/household/recentReadings?id=${id}&limit=50`);
+        const data = await res.json();
+
+        let html = '';
+        let total = 0;
+        let spikes = 0, drops = 0;
+        let voltages = [];
+
+        data.forEach(r => {
+            total += r.consumptionKwh;
+            voltages.push(r.voltage);
+            if (r.isSpike) spikes++;
+            if (r.isDrop) drops++;
+
+            const status = r.isSpike ? 'spike' : r.isDrop ? 'drop' : 'normal';
+            const statusText = r.isSpike ? 'Spike' : r.isDrop ? 'Drop' : 'Normal';
+            const rowClass = r.isSpike ? 'spike-row' : '';
+
+            html += `
+            <tr class="${rowClass}">
+                <td>${r.consumptionKwh.toFixed(2)}</td>
+                <td>${r.voltage}</td>
+                <td><span class="badge ${status}">${statusText}</span></td>
+                <td>${new Date(r.ts).toLocaleTimeString()}</td>
+            </tr>`;
+        });
+
+        liveTable.innerHTML = html;
+        liveTotal.innerText = total.toFixed(2);
+
+        const avgVoltage = (voltages.reduce((a, b) => a + b, 0) / voltages.length).toFixed(0);
+        document.getElementById('avgVoltage').innerText = avgVoltage + 'V';
+        document.getElementById('todayUsage').innerText = total.toFixed(2) + ' kWh';
+
+        // Show spike warning if any spikes detected
+        const warningDiv = document.getElementById('spikeWarning');
+        if (spikes > 0) {
+            warningDiv.innerHTML = `
+            <div class="alert-warning">
+                <div class="alert-warning-title">
+                    <i class="fas fa-bolt"></i> POWER SPIKE DETECTED!
+                </div>
+                <div class="alert-warning-content">
+                    ⚠️ Unusual voltage fluctuations detected in your meter! This could indicate electrical stress on your appliances.
+                </div>
+                <div class="alert-stats">
+                    <div class="alert-stat-box">
+                        <div class="number">${spikes}</div>
+                        <div class="label">Voltage Spikes</div>
+                    </div>
+                    <div class="alert-stat-box">
+                        <div class="number">${drops}</div>
+                        <div class="label">Voltage Drops</div>
+                    </div>
+                </div>
+                <div class="emotion">😱</div>
+            </div>`;
+            triggerLightning();
+        } else if (drops > 0) {
+            warningDiv.innerHTML = `
+            <div class="alert-warning" style="background: linear-gradient(135deg, #fef3c7, #fde68a); border-color: #f59e0b;">
+                <div class="alert-warning-title" style="color: #92400e;">
+                    <i class="fas fa-exclamation-circle"></i> VOLTAGE DROP DETECTED
+                </div>
+                <div class="alert-warning-content" style="color: #78350f;">
+                    ⚡ Voltage drops detected. Check your electrical connections and devices.
+                </div>
+                <div class="alert-stats">
+                    <div class="alert-stat-box" style="border-color: rgba(245, 158, 11, 0.2);">
+                        <div class="number" style="color: #f59e0b;">${drops}</div>
+                        <div class="label" style="color: #92400e;">Voltage Drops</div>
+                    </div>
+                </div>
+                <div class="emotion">😟</div>
+            </div>`;
+        } else {
+            warningDiv.innerHTML = `
+            <div class="alert-warning" style="background: linear-gradient(135deg, #d1fae5, #a7f3d0); border-color: #10b981;">
+                <div class="alert-warning-title" style="color: #065f46;">
+                    <i class="fas fa-check-circle"></i> ALL SYSTEMS NORMAL
+                </div>
+                <div class="alert-warning-content" style="color: #065f46;">
+                    ✅ Your electrical system is operating smoothly. No anomalies detected!
+                </div>
+                <div class="emotion">😊</div>
+            </div>`;
+        }
+
+        renderAlerts(spikes, drops);
+    }
+
+    function triggerLightning() {
+        for (let i = 0; i < 3; i++) {
+            setTimeout(() => {
+                const lightning = document.createElement('div');
+                lightning.className = 'lightning strike';
+                lightning.style.left = Math.random() * 100 + '%';
+                document.getElementById('bgAnimation').appendChild(lightning);
+                setTimeout(() => lightning.remove(), 400);
+            }, i * 200);
+        }
+    }
+
+    async function loadDaily() {
+        const id = dailyHousehold.value;
+        const day = dailyDate.value;
+
+        if (!id || !day) {
+            alert('Please select date and meter ID');
+            return;
+        }
+
+        const res = await fetch(`/dailyUsage/${id}/${day}`);
+        const arr = await res.json();
+
+        if (!arr.length) {
+            dailyKwh.innerHTML = '<div style="color:#999;font-size:16px">No data available</div>';
+            return;
+        }
+
+        const kwh = arr[0].kwh;
+        const avgPerHour = kwh / 24;
+
+        let level = 'Low';
+        let color = '#065f46';
+        if (kwh > 10) { level = 'High'; color = '#991b1b'; }
+        else if (kwh > 5) { level = 'Medium'; color = '#92400e'; }
+
+        dailyKwh.innerHTML = `
+        <div class="info-grid">
+            <div class="info-box">
+                <div class="info-box-label">Total Consumption</div>
+                <div class="info-box-value">${kwh.toFixed(2)}</div>
+                <div style="color: #94a3b8; font-size: 12px; margin-top: 6px;">kWh</div>
+            </div>
+            <div class="info-box">
+                <div class="info-box-label">Average Per Hour</div>
+                <div class="info-box-value">${avgPerHour.toFixed(2)}</div>
+                <div style="color: #94a3b8; font-size: 12px; margin-top: 6px;">kWh</div>
+            </div>
+            <div class="info-box">
+                <div class="info-box-label">Usage Level</div>
+                <div class="info-box-value" style="color: ${color};">${level}</div>
+                <div style="color: #94a3b8; font-size: 12px; margin-top: 6px;">Date: ${arr[0].day}</div>
+            </div>
+        </div>`;
+    }
+
+    async function loadBilling() {
+        const id = billingHousehold.value;
+        const res = await fetch(`/household/billing/${id}`);
+        const bills = await res.json();
+
+        billingTable.innerHTML = bills.map(b => {
+            const period = new Date(b.billDate).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+            return `
+            <tr>
+                <td><strong>${period}</strong></td>
+                <td>${b.consumptionKwh.toFixed(2)} kWh</td>
+                <td style="font-weight: 700;">₹ ${b.amount.toFixed(2)}</td>
+                <td><span class="badge paid">PAID</span></td>
+            </tr>`;
+        }).join('');
+    }
+
+    let chart;
+    function renderAlerts(spikes, drops) {
+        if (chart) chart.destroy();
+        chart = new Chart(alertChart, {
+            type: 'bar',
+            data: {
+                labels: ['Voltage Spikes', 'Voltage Drops'],
+                datasets: [{
+                    label: 'Anomalies',
+                    data: [spikes, drops],
+                    backgroundColor: ['#dc2626', '#f97316'],
+                    borderRadius: 12,
+                    borderSkipped: false,
+                    borderColor: 'transparent'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(15, 118, 110, 0.05)' }, ticks: { color: '#94a3b8' } },
+                    x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+                }
+            }
+        });
+    }
+
+    // Initialize on load
+    initBackgroundAnimations();
+    loadLive();
+    /* ================== THUNDER + LOADER ENGINE ================== */
+
+    // Hide loader once page & first API load is done
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            const l = document.getElementById('megaLoader');
+            if (l) l.style.display = 'none';
+        }, 1200); // dramatic delay 😈
+    });
+
+    // Foreground thunder strikes
+    function spawnThunder() {
+        const t = document.createElement('div');
+        t.className = 'thunder flash';
+        t.style.left = Math.random() * 100 + '%';
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 500);
+    }
+
+    // Floating electricity icons
+    function spawnElectricIcon() {
+        const icons = ['⚡','🔌','💡','🔋'];
+        const el = document.createElement('div');
+        el.className = 'electric-icon';
+        el.innerText = icons[Math.floor(Math.random() * icons.length)];
+        el.style.left = Math.random() * 100 + '%';
+        el.style.bottom = '0';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2000);
+    }
+
+    // Random ambience
+    setInterval(() => {
+        if (Math.random() > 0.85) spawnThunder();
+        if (Math.random() > 0.6) spawnElectricIcon();
+    }, 900);
+
+    /* ⚡ Trigger HARD thunder on spikes */
+    function triggerLightning() {
+        for (let i = 0; i < 4; i++) {
+            setTimeout(() => {
+                spawnThunder();
+                spawnElectricIcon();
+            }, i * 180);
+        }
+    }
+</script>
+</body>
+<!-- 🚀 MEGA LOADER -->
+<div id="megaLoader">
+    <div class="loader-core">
+        <i class="fas fa-bolt"></i>
+        <div class="loader-text">POWERING GRID...</div>
+    </div>
+</div>
+
+</html>

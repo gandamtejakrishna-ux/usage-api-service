@@ -1,0 +1,24 @@
+GET  /customer                controllers.CustomerController.getCustomer
+#GET  /household/recentReadings  controllers.HouseholdController.getRecentReadings
+GET  /household/billing/:id     controllers.HouseholdController.getBilling(id: Long)
+
+
+# GET version used by dashboard
+GET   /household/recentReadings      controllers.HouseholdController.getRecentReadings(id: Long, limit: Int)
+
+
+# Daily usage for a specific day
+GET   /dailyUsage/:householdId/:day      controllers.HouseholdController.getDailyUsage(householdId: Long, day: String)
+
+# Full history for household
+GET   /dailyUsage/:householdId           controllers.HouseholdController.getDailyHistory(householdId: Long)
+
+GET  /customer/byId               controllers.CustomerController.getCustomerByQuery(id: Long)
+GET  /household/recent            controllers.HouseholdController.getRecentReadingsByQuery(id: Long, limit: Int)
+
+
+GET   /dashboard                controllers.Assets.at(path="/public", file="dashboard.html")
+
+GET   /dashboard/live-summary   controllers.DashboardController.liveSummary()
+GET   /dashboard/map-nodes      controllers.DashboardController.mapNodes()
+
